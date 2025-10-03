@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodePaste | Share Code Instantly</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6c63ff;
+            --primary-dark: #564fd8;
+            --secondary: #ff6584;
+            --dark: #1a1a2e;
+            --darker: #16213e;
+            --light: #f5f5f7;
+            --gray: #8a8a9c;
+            --success: #4caf50;
+            --warning: #ff9800;
+            --danger: #f44336;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--darker), var(--dark));
+            color: var(--light);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        header {
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: sticky;
+            top: 0;
+            background: rgba(26, 26, 46, 0.9);
+            backdrop-filter: blur(10px);
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--light);
+        }
+
+        .logo i {
+            color: var(--primary);
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+        }
+
+        nav a {
+            color: var(--light);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        nav a:hover {
+            color: var(--primary);
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(108, 99, 255, 0.4);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--light);
+            border: 1px solid var(--gray);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #3d8b40;
+        }
+
+        .hero {
+            padding: 80px 0;
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--gray);
+            margin-bottom: 40px;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin: 80px 0;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+
+        .feature-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+
+        .feature-card p {
+            color: var(--gray);
+        }
+
+        .main-content {
+            display: none;
+            margin: 40px 0;
+        }
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .content-header h2 {
+            font-size: 2rem;
+        }
+
+        .paste-form {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: var(--light);
+            font-size: 1rem;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        textarea.form-control {
+            min-height: 300px;
+            resize: vertical;
+            font-family: 'Courier New', monospace;
+        }
+
+        .paste-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .paste-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s;
+        }
+
+        .paste-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .paste-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .paste-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .paste-date {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .paste-content {
+            color: var(--gray);
+            margin-bottom: 15px;
+            max-height: 100px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .paste-content:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 40px;
+            background: linear-gradient(transparent, rgba(26, 26, 46, 0.8));
+        }
+
+        .paste-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.9rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: var(--darker);
+            border-radius: 12px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            color: var(--light);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .raw-content {
+            background: #1e1e1e;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 30px;
+            max-height: 500px;
+            overflow: auto;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        footer {
+            padding: 40px 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 80px;
+            text-align: center;
+            color: var(--gray);
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .footer-links a {
+            color: var(--gray);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--primary);
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            nav ul {
+                gap: 15px;
+            }
+
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .features {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-content {
+                flex-direction: column;
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-paste"></i>
+                    <span>CodePaste</span>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="#"><i class="fas fa-home"></i> Beranda</a></li>
+                        <li><a href="#"><i class="fas fa-fire"></i> Trending</a></li>
+                        <li><a href="#"><i class="fas fa-question-circle"></i> Bantuan</a></li>
+                    </ul>
+                </nav>
+                <div class="auth-buttons">
+                    <button class="btn btn-outline" id="loginBtn">
+                        <i class="fas fa-sign-in-alt"></i> Masuk
+                    </button>
+                    <button class="btn btn-primary" id="registerBtn">
+                        <i class="fas fa-user-plus"></i> Daftar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <h1>Bagikan Kode Anda dengan Mudah</h1>
+            <p>CodePaste memungkinkan Anda untuk berbagi kode dengan cepat dan efisien. Buat paste, bagikan link, dan kolaborasi dengan developer lain.</p>
+            <button class="btn btn-primary" id="getStartedBtn">
+                <i class="fas fa-rocket"></i> Mulai Sekarang
+            </button>
+        </div>
+    </section>
+
+    <section class="features">
+        <div class="container">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-bolt"></i>
+                </div>
+                <h3>Cepat dan Efisien</h3>
+                <p>Upload kode Anda dalam hitungan detik dengan antarmuka yang dioptimalkan untuk kecepatan.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-lock"></i>
+                </div>
+                <h3>Privasi Terjaga</h3>
+                <p>Kontrol penuh atas siapa yang dapat melihat kode Anda dengan opsi privasi yang lengkap.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-share-alt"></i>
+                </div>
+                <h3>Mudah Dibagikan</h3>
+                <p>Bagikan kode Anda dengan link yang dapat disesuaikan atau embed di website lain.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="main-content" id="mainContent">
+        <div class="container">
+            <div class="content-header">
+                <h2><i class="fas fa-paste"></i> Paste Saya</h2>
+                <button class="btn btn-primary" id="newPasteBtn">
+                    <i class="fas fa-plus"></i> Paste Baru
+                </button>
+            </div>
+
+            <div class="paste-form" id="pasteForm">
+                <div class="form-group">
+                    <label for="pasteTitle"><i class="fas fa-heading"></i> Judul (Opsional)</label>
+                    <input type="text" id="pasteTitle" class="form-control" placeholder="Berikan judul untuk paste Anda">
+                </div>
+                <div class="form-group">
+                    <label for="pasteContent"><i class="fas fa-code"></i> Konten</label>
+                    <textarea id="pasteContent" class="form-control" placeholder="Tempel kode atau teks Anda di sini..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="pasteSyntax"><i class="fas fa-code-branch"></i> Sintaks</label>
+                    <select id="pasteSyntax" class="form-control">
+                        <option value="none">Teks Biasa</option>
+                        <option value="javascript">JavaScript</option>
+                        <option value="python">Python</option>
+                        <option value="html">HTML</option>
+                        <option value="css">CSS</option>
+                        <option value="java">Java</option>
+                        <option value="php">PHP</option>
+                    </select>
+                </div>
+                <button class="btn btn-success" id="submitPasteBtn">
+                    <i class="fas fa-upload"></i> Upload Paste
+                </button>
+            </div>
+
+            <div class="paste-list" id="pasteList">
+                <!-- Paste items will be dynamically added here -->
+            </div>
+        </div>
+    </section>
+
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title"><i class="fas fa-sign-in-alt"></i> Masuk</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="form-group">
+                <label for="loginUsername"><i class="fas fa-user"></i> Username</label>
+                <input type="text" id="loginUsername" class="form-control" placeholder="Masukkan username">
+            </div>
+            <div class="form-group">
+                <label for="loginPassword"><i class="fas fa-lock"></i> Password</label>
+                <input type="password" id="loginPassword" class="form-control" placeholder="Masukkan password">
+            </div>
+            <button class="btn btn-primary" id="doLoginBtn" style="width: 100%;">
+                <i class="fas fa-sign-in-alt"></i> Masuk
+            </button>
+        </div>
+    </div>
+
+    <div class="modal" id="registerModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title"><i class="fas fa-user-plus"></i> Daftar</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="form-group">
+                <label for="registerUsername"><i class="fas fa-user"></i> Username</label>
+                <input type="text" id="registerUsername" class="form-control" placeholder="Buat username">
+            </div>
+            <div class="form-group">
+                <label for="registerPassword"><i class="fas fa-lock"></i> Password</label>
+                <input type="password" id="registerPassword" class="form-control" placeholder="Buat password">
+            </div>
+            <div class="form-group">
+                <label for="confirmPassword"><i class="fas fa-lock"></i> Konfirmasi Password</label>
+                <input type="password" id="confirmPassword" class="form-control" placeholder="Konfirmasi password">
+            </div>
+            <button class="btn btn-primary" id="doRegisterBtn" style="width: 100%;">
+                <i class="fas fa-user-plus"></i> Daftar
+            </button>
+        </div>
+    </div>
+
+    <div class="modal" id="rawModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="rawTitle"><i class="fas fa-code"></i> Raw Content</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="raw-content" id="rawContent">
+                <!-- Raw content will be displayed here -->
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="logo">
+                    <i class="fas fa-paste"></i>
+                    <span>CodePaste</span>
+                </div>
+                <div class="footer-links">
+                    <a href="#"><i class="fas fa-shield-alt"></i> Privasi</a>
+                    <a href="#"><i class="fas fa-file-contract"></i> Ketentuan</a>
+                    <a href="#"><i class="fas fa-envelope"></i> Kontak</a>
+                </div>
+                <div class="copyright">
+                    &copy; 2023 CodePaste. All rights reserved.
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // DOM Elements
+        const loginBtn = document.getElementById('loginBtn');
+        const registerBtn = document.getElementById('registerBtn');
+        const getStartedBtn = document.getElementById('getStartedBtn');
+        const loginModal = document.getElementById('loginModal');
+        const registerModal = document.getElementById('registerModal');
+        const rawModal = document.getElementById('rawModal');
+        const closeModalButtons = document.querySelectorAll('.close-modal');
+        const doLoginBtn = document.getElementById('doLoginBtn');
+        const doRegisterBtn = document.getElementById('doRegisterBtn');
+        const mainContent = document.getElementById('mainContent');
+        const authButtons = document.querySelector('.auth-buttons');
+        const newPasteBtn = document.getElementById('newPasteBtn');
+        const pasteForm = document.getElementById('pasteForm');
+        const submitPasteBtn = document.getElementById('submitPasteBtn');
+        const pasteList = document.getElementById('pasteList');
+        const rawContent = document.getElementById('rawContent');
+        const rawTitle = document.getElementById('rawTitle');
+
+        // Sample data for demonstration
+        let pastes = JSON.parse(localStorage.getItem('pastes')) || [];
+        let currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+
+        // Check if user is logged in
+        if (currentUser) {
+            showMainContent();
+        }
+
+        // Event Listeners
+        loginBtn.addEventListener('click', () => {
+            loginModal.style.display = 'flex';
+        });
+
+        registerBtn.addEventListener('click', () => {
+            registerModal.style.display = 'flex';
+        });
+
+        getStartedBtn.addEventListener('click', () => {
+            if (currentUser) {
+                showMainContent();
+                window.scrollTo(0, mainContent.offsetTop);
+            } else {
+                registerModal.style.display = 'flex';
+            }
+        });
+
+        closeModalButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                loginModal.style.display = 'none';
+                registerModal.style.display = 'none';
+                rawModal.style.display = 'none';
+            });
+        });
+
+        // Close modal when clicking outside
+        window.addEventListener('click', (e) => {
+            if (e.target === loginModal) {
+                loginModal.style.display = 'none';
+            }
+            if (e.target === registerModal) {
+                registerModal.style.display = 'none';
+            }
+            if (e.target === rawModal) {
+                rawModal.style.display = 'none';
+            }
+        });
+
+        doLoginBtn.addEventListener('click', () => {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            if (username && password) {
+                // In a real app, this would be an API call
+                const users = JSON.parse(localStorage.getItem('users')) || [];
+                const user = users.find(u => u.username === username && u.password === password);
+                
+                if (user) {
+                    currentUser = { username: user.username };
+                    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                    loginModal.style.display = 'none';
+                    showMainContent();
+                    renderPastes();
+                } else {
+                    alert('Username atau password salah!');
+                }
+            } else {
+                alert('Harap isi semua field!');
+            }
+        });
+
+        doRegisterBtn.addEventListener('click', () => {
+            const username = document.getElementById('registerUsername').value;
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            if (username && password && confirmPassword) {
+                if (password !== confirmPassword) {
+                    alert('Password tidak cocok!');
+                    return;
+                }
+                
+                // In a real app, this would be an API call
+                const users = JSON.parse(localStorage.getItem('users')) || [];
+                
+                if (users.find(u => u.username === username)) {
+                    alert('Username sudah digunakan!');
+                    return;
+                }
+                
+                users.push({ username, password });
+                localStorage.setItem('users', JSON.stringify(users));
+                
+                currentUser = { username };
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                
+                registerModal.style.display = 'none';
+                showMainContent();
+                renderPastes();
+            } else {
+                alert('Harap isi semua field!');
+            }
+        });
+
+        newPasteBtn.addEventListener('click', () => {
+            pasteForm.style.display = pasteForm.style.display === 'none' ? 'block' : 'block';
+        });
+
+        submitPasteBtn.addEventListener('click', () => {
+            const title = document.getElementById('pasteTitle').value || 'Untitled';
+            const content = document.getElementById('pasteContent').value;
+            const syntax = document.getElementById('pasteSyntax').value;
+            
+            if (content) {
+                const newPaste = {
+                    id: Date.now(),
+                    title,
+                    content,
+                    syntax,
+                    author: currentUser.username,
+                    date: new Date().toLocaleDateString('id-ID')
+                };
+                
+                pastes.unshift(newPaste);
+                localStorage.setItem('pastes', JSON.stringify(pastes));
+                
+                document.getElementById('pasteTitle').value = '';
+                document.getElementById('pasteContent').value = '';
+                document.getElementById('pasteSyntax').value = 'none';
+                
+                pasteForm.style.display = 'none';
+                renderPastes();
+            } else {
+                alert('Konten tidak boleh kosong!');
+            }
+        });
+
+        // Functions
+        function showMainContent() {
+            mainContent.style.display = 'block';
+            authButtons.innerHTML = `
+                <div class="user-info">
+                    <div class="user-avatar">${currentUser.username.charAt(0).toUpperCase()}</div>
+                    <span>${currentUser.username}</span>
+                </div>
+                <button class="btn btn-outline" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i> Keluar
+                </button>
+            `;
+            
+            document.getElementById('logoutBtn').addEventListener('click', () => {
+                currentUser = null;
+                localStorage.removeItem('currentUser');
+                location.reload();
+            });
+            
+            renderPastes();
+        }
+
+        function renderPastes() {
+            pasteList.innerHTML = '';
+            
+            if (pastes.length === 0) {
+                pasteList.innerHTML = '<p style="grid-column: 1 / -1; text-align: center; color: var(--gray);">Belum ada paste. Buat paste pertama Anda!</p>';
+                return;
+            }
+            
+            const userPastes = pastes.filter(paste => paste.author === currentUser.username);
+            
+            userPastes.forEach(paste => {
+                const pasteCard = document.createElement('div');
+                pasteCard.className = 'paste-card';
+                pasteCard.innerHTML = `
+                    <div class="paste-header">
+                        <div class="paste-title">${paste.title}</div>
+                        <div class="paste-date">${paste.date}</div>
+                    </div>
+                    <div class="paste-content">${escapeHtml(paste.content)}</div>
+                    <div class="paste-actions">
+                        <button class="btn btn-outline btn-small view-raw-btn" data-id="${paste.id}">
+                            <i class="fas fa-code"></i> Raw
+                        </button>
+                        <button class="btn btn-outline btn-small copy-btn" data-id="${paste.id}">
+                            <i class="fas fa-copy"></i> Salin
+                        </button>
+                        <button class="btn btn-outline btn-small delete-btn" data-id="${paste.id}">
+                            <i class="fas fa-trash"></i> Hapus
+                        </button>
+                    </div>
+                `;
+                pasteList.appendChild(pasteCard);
+            });
+            
+            // Add event listeners to the buttons
+            document.querySelectorAll('.view-raw-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const pasteId = parseInt(e.target.closest('.view-raw-btn').dataset.id);
+                    const paste = pastes.find(p => p.id === pasteId);
+                    if (paste) {
+                        rawTitle.innerHTML = `<i class="fas fa-code"></i> ${paste.title}`;
+                        rawContent.textContent = paste.content;
+                        rawModal.style.display = 'flex';
+                    }
+                });
+            });
+            
+            document.querySelectorAll('.copy-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const pasteId = parseInt(e.target.closest('.copy-btn').dataset.id);
+                    const paste = pastes.find(p => p.id === pasteId);
+                    if (paste) {
+                        navigator.clipboard.writeText(paste.content)
+                            .then(() => {
+                                const originalText = e.target.innerHTML;
+                                e.target.innerHTML = '<i class="fas fa-check"></i> Tersalin!';
+                                setTimeout(() => {
+                                    e.target.innerHTML = originalText;
+                                }, 2000);
+                            })
+                            .catch(err => {
+                                console.error('Gagal menyalin: ', err);
+                            });
+                    }
+                });
+            });
+            
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const pasteId = parseInt(e.target.closest('.delete-btn').dataset.id);
+                    if (confirm('Apakah Anda yakin ingin menghapus paste ini?')) {
+                        pastes = pastes.filter(p => p.id !== pasteId);
+                        localStorage.setItem('pastes', JSON.stringify(pastes));
+                        renderPastes();
+                    }
+                });
+            });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
